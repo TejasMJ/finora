@@ -19,7 +19,14 @@ def dashboard():
     df = load_financial_data()
     kpis = calculate_financial_kpis(df)
 
-    return render_template(
-        "dashboard.html",
-        kpis=kpis
-    )
+    return render_template("dashboard.html", kpis=kpis)
+
+
+@main.route("/scenarios")
+def scenarios():
+    return render_template("scenarios.html")
+
+
+@main.route("/insights")
+def insights():
+    return render_template("insights.html")

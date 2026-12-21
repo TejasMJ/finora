@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | Financial Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">Fin<span>ora.</span></a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/scenarios">Scenarios</a>
+        <a href="/insights">AI Insights</a>
+    </div>
+</nav>
+
+<section class="features">
+    <div class="section-heading">
+        <div class="eyebrow">Financial Intelligence</div>
+        <h2>Financial Performance Dashboard</h2>
+        <p>Historical financial overview across 700 business records.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <p>Total Revenue</p>
+            <h2>${{ "{:,.2f}".format(kpis.total_sales) }}</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Total COGS</p>
+            <h2>${{ "{:,.2f}".format(kpis.total_cogs) }}</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Total Profit</p>
+            <h2>${{ "{:,.2f}".format(kpis.total_profit) }}</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Profit Margin</p>
+            <h2>{{ kpis.profit_margin }}%</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Gross Sales</p>
+            <h2>${{ "{:,.2f}".format(kpis.gross_sales) }}</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Total Discounts</p>
+            <h2>${{ "{:,.2f}".format(kpis.total_discounts) }}</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>COGS Ratio</p>
+            <h2>{{ kpis.cogs_ratio }}%</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Units Sold</p>
+            <h2>{{ "{:,.2f}".format(kpis.units_sold) }}</h2>
+        </div>
+
+        <div class="feature-card">
+            <p>Discount Rate</p>
+            <h2>{{ kpis.discount_rate }}%</h2>
+        </div>
+
+    </div>
+</section>
+
+<footer class="footer">
+    <span>© 2026 Finora</span>
+    <span>Financial Analytics · Decision Intelligence</span>
+</footer>
+
+</body>
+</html>

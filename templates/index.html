@@ -4,152 +4,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finora | Financial Decision Intelligence</title>
+    <title>Finora | Scenario Simulation</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="logo">Fin<span>ora.</span></div>
+<nav class="navbar">
+    <a href="/" class="logo">Fin<span>ora.</span></a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/scenarios">Scenarios</a>
+        <a href="/insights">AI Insights</a>
+    </div>
+</nav>
 
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#features">Capabilities</a>
-            <a href="#about">About</a>
-            <a href="#features" class="nav-button">Explore Finora</a>
-        </div>
-    </nav>
+<section class="features">
+    <div class="section-heading">
+        <div class="eyebrow">What-If Analysis</div>
+        <h2>Financial Scenario Simulation</h2>
+        <p>Explore how business decisions can influence financial performance.</p>
+    </div>
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-
-        <div class="hero-content">
-            <div class="eyebrow">Financial Intelligence Platform</div>
-
-            <h1>
-                Turn Financial Data Into
-                <span>Smarter Decisions.</span>
-            </h1>
-
-            <p class="hero-description">
-                Analyze financial performance, simulate business scenarios,
-                uncover profitability drivers, and explore AI-powered insights
-                through one intelligent decision platform.
-            </p>
-
-            <div class="hero-actions">
-                <a href="#features" class="btn btn-primary">
-                    Explore Platform →
-                </a>
-
-                <a href="#about" class="btn btn-secondary">
-                    Discover Finora
-                </a>
-            </div>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3>Revenue Growth</h3>
+            <p>Evaluate the impact of different revenue growth assumptions.</p>
         </div>
 
-        <!-- Dashboard Preview -->
-        <div class="dashboard-preview">
-
-            <div class="preview-header">
-                <h3>Financial Overview</h3>
-                <span class="live-label">● ANALYTICS PREVIEW</span>
-            </div>
-
-            <div class="metric-grid">
-
-                <div class="metric-card">
-                    <p>Total Revenue</p>
-                    <h2>$118.7M</h2>
-                    <small>Historical dataset</small>
-                </div>
-
-                <div class="metric-card">
-                    <p>Total Profit</p>
-                    <h2>$16.89M</h2>
-                    <small>Historical dataset</small>
-                </div>
-
-                <div class="metric-card">
-                    <p>Profit Margin</p>
-                    <h2>14.23%</h2>
-                    <small>Aggregate margin</small>
-                </div>
-
-                <div class="metric-card">
-                    <p>Units Sold</p>
-                    <h2>1.12M</h2>
-                    <small>Across 700 records</small>
-                </div>
-
-            </div>
-
-            <div class="chart-card">
-                <p>Illustrative Financial Performance</p>
-
-                <div class="chart-bars">
-                    <span style="height: 38%"></span>
-                    <span style="height: 55%"></span>
-                    <span style="height: 46%"></span>
-                    <span style="height: 72%"></span>
-                    <span style="height: 63%"></span>
-                    <span style="height: 88%"></span>
-                    <span style="height: 76%"></span>
-                    <span style="height: 100%"></span>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="features" id="features">
-
-        <div class="section-heading">
-            <h2>One Platform. Deeper Financial Insights.</h2>
-            <p>
-                From historical performance to forward-looking business decisions.
-            </p>
+        <div class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3>Cost Optimization</h3>
+            <p>Model cost reductions and measure their effect on profitability.</p>
         </div>
 
-        <div class="feature-grid">
-
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Financial Analytics</h3>
-                <p>
-                    Explore revenue, costs, profitability, margins, and
-                    financial performance across business dimensions.
-                </p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3>Scenario Simulation</h3>
-                <p>
-                    Evaluate revenue growth, cost reduction, and discount
-                    strategies to understand their financial impact.
-                </p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">✦</div>
-                <h3>AI-Powered Insights</h3>
-                <p>
-                    Interact with financial results using natural language
-                    and generate actionable business recommendations.
-                </p>
-            </div>
-
+        <div class="feature-card">
+            <div class="feature-icon">🏷️</div>
+            <h3>Discount Strategy</h3>
+            <p>Understand how discount adjustments affect revenue and margins.</p>
         </div>
-    </section>
+    </div>
 
-    <!-- Footer -->
-    <footer class="footer" id="about">
-        <span>© 2026 Finora. Financial Decision Intelligence.</span>
-        <span>Analytics · Simulation · Intelligence</span>
-    </footer>
+    <div class="section-heading" style="margin-top:50px">
+        <h2>Scenario Engine</h2>
+        <p>Interactive scenario controls and projected financial results will be connected here.</p>
+    </div>
+</section>
+
+<footer class="footer">
+    <span>© 2026 Finora</span>
+    <span>Scenario Simulation</span>
+</footer>
 
 </body>
 </html>

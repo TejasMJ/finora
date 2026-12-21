@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finora | AI Financial Insights</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">Fin<span>ora.</span></a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/scenarios">Scenarios</a>
+        <a href="/insights">AI Insights</a>
+    </div>
+</nav>
+
+<section class="features">
+    <div class="section-heading">
+        <div class="eyebrow">Artificial Intelligence</div>
+        <h2>Financial Intelligence Assistant</h2>
+        <p>Explore financial performance through natural-language questions.</p>
+    </div>
+
+    <div class="feature-card" style="max-width:750px;margin:auto">
+        <h3>Ask Finora</h3>
+        <p style="margin:15px 0">
+            Ask questions about revenue, profitability, business segments,
+            products, countries, and financial scenarios.
+        </p>
+
+        <textarea
+            id="question"
+            placeholder="Example: Which business segment has the highest profit margin?"
+            rows="5"
+            style="width:100%;padding:15px;margin:15px 0;border-radius:8px;
+            background:#17243a;color:#f1f5f9;border:1px solid rgba(148,163,184,.2)"
+        ></textarea>
+
+        <button class="btn btn-primary" type="button" disabled>
+            AI Assistant Coming Soon
+        </button>
+
+        <p style="margin-top:15px">
+            AI integration will be connected after the financial and scenario engines.
+        </p>
+    </div>
+</section>
+
+<footer class="footer">
+    <span>© 2026 Finora</span>
+    <span>AI Financial Insights</span>
+</footer>
+
+</body>
+</html>
