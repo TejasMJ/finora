@@ -4,145 +4,230 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finora | AI Financial Insights</title>
+    <title>AI Financial Insights | Finora</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
     <style>
         .insights-container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
-            padding: 40px 5%;
+            padding: 35px 24px;
         }
 
-        .page-heading {
-            margin-bottom: 32px;
+        .insights-header {
+            margin-bottom: 30px;
         }
 
-        .page-heading h1 {
-            color: #f1f5f9;
-            font-size: 2rem;
+        .insights-header h1 {
+            font-size: 32px;
             margin-bottom: 8px;
         }
 
-        .page-heading p {
-            color: #94a3b8;
+        .insights-header p,
+        .panel-description {
+            color: #9caec0;
+            line-height: 1.6;
         }
 
-        .insight-panel {
-            background: #111b2e;
-            border: 1px solid #26364d;
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .insights-panel,
+        .ai-result {
+            background: #101e30;
+            border: 1px solid #26384c;
             border-radius: 14px;
-            padding: 28px;
+            padding: 25px;
             margin-bottom: 25px;
         }
 
-        .insight-panel h2 {
-            color: #f1f5f9;
-            margin-bottom: 12px;
+        .insights-panel h2,
+        .ai-result h2 {
+            color: #ffffff;
+            margin-bottom: 8px;
         }
 
-        .insight-description {
-            color: #94a3b8;
-            line-height: 1.7;
+        .panel-description {
             margin-bottom: 22px;
         }
 
-        .generate-button {
-            padding: 13px 24px;
-            border: none;
-            border-radius: 7px;
-            background: #10b981;
-            color: #071b16;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .generate-button:hover {
-            background: #34d399;
-        }
-
-        .question-form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .question-form textarea {
+        .insights-panel textarea {
             width: 100%;
-            min-height: 120px;
-            resize: vertical;
-            padding: 15px;
-            background: #17243a;
-            color: #f1f5f9;
-            border: 1px solid #334155;
+            min-height: 110px;
+            padding: 14px;
+            border: 1px solid #34485e;
             border-radius: 8px;
-            font-family: inherit;
-            font-size: 1rem;
+            background: #0b1726;
+            color: #ffffff;
+            resize: vertical;
+            margin-bottom: 15px;
+            font: inherit;
+            box-sizing: border-box;
         }
 
-        .question-form textarea:focus {
+        .insights-panel textarea:focus {
             outline: 1px solid #10b981;
             border-color: #10b981;
         }
 
-        .response-panel {
-            margin-top: 25px;
-            padding: 28px;
-            background: #17243a;
-            border: 1px solid #334155;
-            border-radius: 12px;
+        .finora-button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            background: #10b981;
+            color: #061b16;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .response-panel h2 {
+        .finora-button:hover {
+            background: #34d399;
+        }
+
+        .suggested-questions {
+            margin-top: 22px;
+        }
+
+        .suggested-questions p {
+            color: #aab8c8;
+            margin-bottom: 12px;
+        }
+
+        .suggested-questions button {
+            margin: 4px;
+            padding: 9px 12px;
+            border: 1px solid #34485e;
+            border-radius: 7px;
+            background: #17283b;
+            color: #dce5ef;
+            cursor: pointer;
+        }
+
+        .suggested-questions button:hover {
+            border-color: #10b981;
             color: #34d399;
-            margin-bottom: 20px;
         }
 
-        .ai-response {
-            color: #cbd5e1;
-            line-height: 1.85;
-            white-space: pre-wrap;
+        .ai-result {
+            line-height: 1.8;
             overflow-wrap: anywhere;
         }
 
+        .ai-result-header {
+            border-bottom: 1px solid #29394b;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .ai-result-header p {
+            color: #9caec0;
+            font-size: 14px;
+        }
+
+        .markdown-content {
+            color: #dce5ef;
+            line-height: 1.8;
+        }
+
+        .markdown-content h1,
+        .markdown-content h2,
+        .markdown-content h3,
+        .markdown-content h4 {
+            color: #ffffff;
+            margin: 25px 0 12px;
+        }
+
+        .markdown-content h1 {
+            font-size: 25px;
+        }
+
+        .markdown-content h2 {
+            font-size: 21px;
+        }
+
+        .markdown-content h3 {
+            font-size: 18px;
+        }
+
+        .markdown-content p {
+            margin: 12px 0;
+        }
+
+        .markdown-content strong {
+            color: #ffffff;
+        }
+
+        .markdown-content ul,
+        .markdown-content ol {
+            padding-left: 25px;
+            margin: 12px 0;
+        }
+
+        .markdown-content li {
+            margin: 7px 0;
+        }
+
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            display: block;
+            overflow-x: auto;
+        }
+
+        .markdown-content th,
+        .markdown-content td {
+            padding: 12px 15px;
+            border: 1px solid #29394b;
+            text-align: left;
+        }
+
+        .markdown-content th {
+            background: #17283b;
+            color: #ffffff;
+        }
+
+        .markdown-content tr:nth-child(even) {
+            background: #142235;
+        }
+
+        .markdown-content blockquote {
+            border-left: 3px solid #10b981;
+            padding-left: 16px;
+            color: #aab8c8;
+            margin: 18px 0;
+        }
+
+        .markdown-content code {
+            background: #17283b;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+
         .error-panel {
-            padding: 16px;
-            margin-bottom: 22px;
-            border-radius: 8px;
-            background: #3b1c2a;
-            color: #fca5a5;
+            background: #351b25;
+            border: 1px solid #9f384e;
+            color: #fecaca;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
         }
 
-        .suggestion-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .suggestion {
-            padding: 9px 13px;
-            background: #17243a;
-            border: 1px solid #334155;
-            border-radius: 20px;
-            color: #cbd5e1;
-            font-size: 0.85rem;
-        }
-
-        .loading-note {
-            color: #94a3b8;
-            margin-top: 15px;
-            font-size: 0.85rem;
-        }
-
-        @media (max-width: 700px) {
-            .insights-container {
-                padding: 25px 4%;
+        @media (max-width: 800px) {
+            .insights-grid {
+                grid-template-columns: 1fr;
             }
 
-            .insight-panel {
-                padding: 20px;
+            .insights-container {
+                padding: 22px 15px;
             }
         }
     </style>
@@ -150,143 +235,170 @@
 
 <body>
 
-<nav class="navbar">
-    <div class="logo">FINORA</div>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">FINORA</a>
 
-    <div class="nav-links">
-        <a href="{{ url_for('main.home') }}">Home</a>
-        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('main.scenarios') }}">Scenarios</a>
-        <a href="{{ url_for('main.insights') }}">AI Insights</a>
-    </div>
-</nav>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/scenarios">Scenarios</a>
+                <a href="/insights" class="active">AI Insights</a>
+            </div>
+        </div>
+    </nav>
 
-<main class="insights-container">
+    <main class="insights-container">
 
-    <header class="page-heading">
-        <h1>AI Financial Intelligence</h1>
-        <p>
-            Transform financial data into meaningful business insights
-            and actionable recommendations.
-        </p>
-    </header>
+        <header class="insights-header">
+            <h1>AI Financial Insights</h1>
+            <p>
+                Explore financial performance and generate data-driven
+                business insights with Finora.
+            </p>
+        </header>
 
-    {% if error %}
-    <div class="error-panel">
-        <strong>Unable to complete the request:</strong>
-        {{ error }}
-    </div>
-    {% endif %}
+        <section class="insights-grid">
 
-    <section class="insight-panel">
+            <div class="insights-panel">
+                <h2>Executive Financial Analysis</h2>
 
-        <h2>Executive Financial Analysis</h2>
+                <p class="panel-description">
+                    Generate a comprehensive AI-powered analysis of
+                    revenue, profitability, segments, products and
+                    financial risks.
+                </p>
 
-        <p class="insight-description">
-            Generate an AI-powered assessment of revenue, profitability,
-            segment performance, country performance, product performance,
-            discount strategy, and business risks.
-        </p>
+                <form method="POST">
+                    <input type="hidden" name="action" value="generate">
 
-        <form method="POST" action="{{ url_for('main.insights') }}"
-              onsubmit="showLoading('generate-button', 'Generating analysis...')">
+                    <button type="submit" class="finora-button">
+                        Generate Financial Insights
+                    </button>
+                </form>
+            </div>
 
-            <input type="hidden" name="action" value="generate">
+            <div class="insights-panel">
+                <h2>Ask Finora</h2>
 
-            <button
-                type="submit"
-                id="generate-button"
-                class="generate-button">
-                Generate Financial Insights
-            </button>
+                <p class="panel-description">
+                    Ask questions about your financial dataset and
+                    receive analytical answers.
+                </p>
 
-        </form>
+                <form method="POST">
+                    <input type="hidden" name="action" value="ask">
+
+                    <textarea
+                        name="question"
+                        placeholder="Example: Which segment generates the highest profit?"
+                        required
+                    >{{ question or '' }}</textarea>
+
+                    <button type="submit" class="finora-button">
+                        Ask Finora
+                    </button>
+                </form>
+
+                <div class="suggested-questions">
+                    <p>Suggested questions</p>
+
+                    <button type="button"
+                        onclick="setQuestion('Which segment generates the highest profit?')">
+                        Highest-profit segment
+                    </button>
+
+                    <button type="button"
+                        onclick="setQuestion('Which product generates the highest profit?')">
+                        Best-performing product
+                    </button>
+
+                    <button type="button"
+                        onclick="setQuestion('Which country contributes the most revenue?')">
+                        Top revenue country
+                    </button>
+
+                    <button type="button"
+                        onclick="setQuestion('Which segments are operating at a loss?')">
+                        Loss-making segments
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        {% if error %}
+        <section class="error-panel">
+            <h3>Unable to complete the request</h3>
+            <p>{{ error }}</p>
+        </section>
+        {% endif %}
 
         {% if generated_insights %}
-        <div class="response-panel">
-            <h2>Executive Financial Report</h2>
-            <div class="ai-response">{{ generated_insights }}</div>
-        </div>
+        <section class="ai-result">
+            <div class="ai-result-header">
+                <h2>Finora's Analysis</h2>
+                <p>AI-generated executive financial analysis</p>
+            </div>
+
+            <div id="generated-insights" class="markdown-content"></div>
+
+            <script type="application/json" id="generated-insights-data">{{ generated_insights | tojson }}</script>
+        </section>
         {% endif %}
-
-    </section>
-
-    <section class="insight-panel">
-
-        <h2>Ask Finora</h2>
-
-        <p class="insight-description">
-            Ask questions about your financial performance and receive
-            data-supported answers from the AI assistant.
-        </p>
-
-        <form method="POST" action="{{ url_for('main.insights') }}"
-              class="question-form"
-              onsubmit="showLoading('ask-button', 'Analyzing your question...')">
-
-            <input type="hidden" name="action" value="ask">
-
-            <textarea
-                name="question"
-                id="question"
-                placeholder="Example: Which business segment has the lowest profitability and what should be done about it?"
-                required>{{ question }}</textarea>
-
-            <button
-                type="submit"
-                id="ask-button"
-                class="generate-button">
-                Ask Finora
-            </button>
-
-        </form>
-
-        <div class="suggestion-list">
-            <button type="button" class="suggestion"
-                onclick="setQuestion('Which segment generates the highest profit?')">
-                Highest-profit segment
-            </button>
-
-            <button type="button" class="suggestion"
-                onclick="setQuestion('Which products have the lowest profitability?')">
-                Product profitability
-            </button>
-
-            <button type="button" class="suggestion"
-                onclick="setQuestion('How do discounts affect profitability?')">
-                Discount analysis
-            </button>
-
-            <button type="button" class="suggestion"
-                onclick="setQuestion('Which country contributes the most revenue?')">
-                Country performance
-            </button>
-        </div>
 
         {% if answer %}
-        <div class="response-panel">
-            <h2>Finora's Analysis</h2>
-            <div class="ai-response">{{ answer }}</div>
-        </div>
+        <section class="ai-result">
+            <div class="ai-result-header">
+                <h2>Finora's Response</h2>
+                <p>AI-generated answer to your financial question</p>
+            </div>
+
+            <div id="finora-answer" class="markdown-content"></div>
+
+            <script type="application/json" id="finora-answer-data">{{ answer | tojson }}</script>
+        </section>
         {% endif %}
 
-    </section>
+    </main>
 
-</main>
+    <script>
+        function renderMarkdown(dataId, outputId) {
+            const dataElement = document.getElementById(dataId);
+            const outputElement = document.getElementById(outputId);
 
-<script>
-    function setQuestion(question) {
-        document.getElementById("question").value = question;
-        document.getElementById("question").focus();
-    }
+            if (!dataElement || !outputElement) {
+                return;
+            }
 
-    function showLoading(buttonId, message) {
-        const button = document.getElementById(buttonId);
-        button.disabled = true;
-        button.textContent = message;
-        button.style.opacity = "0.7";
-    }
-</script>
+            const markdown = JSON.parse(dataElement.textContent);
+            const renderedHTML = marked.parse(markdown);
+
+            outputElement.innerHTML = DOMPurify.sanitize(renderedHTML);
+        }
+
+        renderMarkdown(
+            "generated-insights-data",
+            "generated-insights"
+        );
+
+        renderMarkdown(
+            "finora-answer-data",
+            "finora-answer"
+        );
+
+        function setQuestion(question) {
+            const textarea = document.querySelector(
+                'textarea[name="question"]'
+            );
+
+            if (textarea) {
+                textarea.value = question;
+                textarea.focus();
+            }
+        }
+    </script>
 
 </body>
 </html>

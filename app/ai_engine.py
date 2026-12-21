@@ -1,5 +1,6 @@
 
 import os
+import re
 import pandas as pd
 
 from dotenv import load_dotenv
@@ -21,6 +22,21 @@ def get_groq_client():
         )
 
     return Groq(api_key=GROQ_API_KEY)
+
+
+
+def clean_markdown(text):
+    # Normalize escaped Markdown characters
+    text = re.sub(r"\\([*_#|~`])", r"\1", text)
+
+    # Normalize line endings
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    # Fix excessive blank lines
+    text = re.sub(r"\n{3,}", "\n\n", text)
+
+    return text.strip()
+
 
 
 def prepare_financial_context(df):
@@ -59,10 +75,17 @@ def prepare_financial_context(df):
         * 100
     )
 
+    segment_performance["Profit Contribution (%)"] = (
+        segment_performance["Profit"]
+        / total_profit * 100
+        if total_profit else 0
+    )
+
     country_performance = (
         df.groupby("Country")
         .agg(
             Sales=("Sales", "sum"),
+            COGS=("COGS", "sum"),
             Profit=("Profit", "sum")
         )
         .reset_index()
@@ -73,10 +96,11 @@ def prepare_financial_context(df):
         df.groupby("Product")
         .agg(
             Sales=("Sales", "sum"),
+            COGS=("COGS", "sum"),
             Profit=("Profit", "sum")
         )
         .reset_index()
-        .sort_values("Profit")
+        .sort_values("Profit", ascending=False)
     )
 
     discount_performance = (
@@ -103,16 +127,16 @@ Units Sold: {df["Units Sold"].sum():,.0f}
 Number of Records: {len(df)}
 
 SEGMENT PERFORMANCE
-{segment_performance.to_string(index=False)}
+{segment_performance.round(2).to_string(index=False)}
 
 COUNTRY PERFORMANCE
-{country_performance.to_string(index=False)}
+{country_performance.round(2).to_string(index=False)}
 
 PRODUCT PERFORMANCE
-{product_performance.to_string(index=False)}
+{product_performance.round(2).to_string(index=False)}
 
 DISCOUNT PERFORMANCE
-{discount_performance.to_string(index=False)}
+{discount_performance.round(2).to_string(index=False)}
 """
 
 
@@ -123,11 +147,11 @@ def generate_financial_insights(df):
     prompt = f"""
 You are Finora, an enterprise financial intelligence assistant.
 
-Analyze the following actual financial dataset.
+Analyze the following financial dataset.
 
 {context}
 
-Generate a structured executive financial analysis containing:
+Generate a professional executive financial analysis with these sections:
 
 1. Executive Summary
 2. Revenue and Profitability Analysis
@@ -138,15 +162,40 @@ Generate a structured executive financial analysis containing:
 7. Key Business Risks
 8. Actionable Business Recommendations
 
-Requirements:
-- Use the supplied financial figures.
-- Identify positive and negative performance.
-- Highlight loss-making segments or products where applicable.
-- Explain business implications.
-- Provide practical, data-supported recommendations.
-- Never invent figures or claim unsupported causation.
-- Distinguish observations from assumptions.
-- Use professional and concise business language.
+STRICT ANALYTICAL REQUIREMENTS:
+
+- Use only figures provided in the financial context.
+- Do not invent figures, business activities, products, customers, or
+  operational details.
+- Identify the highest and lowest performing segments using actual
+  calculated figures.
+- Identify loss-making areas only when the supplied figures confirm them.
+- Explain the difference between revenue contribution and profit
+  contribution where relevant.
+- Do not assume that high margins prove pricing power or operational
+  efficiency.
+- Do not claim that one factor caused another unless the dataset
+  establishes that relationship.
+- Recommendations must directly follow from observed financial
+  performance.
+- If a recommendation requires additional information, explicitly
+  identify it as a suggestion requiring further investigation.
+- Distinguish observed findings from interpretations and assumptions.
+- Avoid generic recommendations that could apply to any business.
+- Do not recommend certifications, contracts, products, or operational
+  changes unless supported by the available data.
+
+FORMATTING REQUIREMENTS:
+
+- Use proper Markdown headings.
+- Use standard Markdown bold formatting.
+- Format financial tables as valid Markdown tables.
+- Put each table row on a separate line.
+- Format currency consistently with two decimal places.
+- Use percentages with two decimal places.
+- Keep the analysis concise and business-focused.
+- Do not escape Markdown characters with backslashes.
+- Do not put the entire response inside a code block.
 """
 
     response = client.chat.completions.create(
@@ -154,18 +203,22 @@ Requirements:
         messages=[
             {
                 "role": "system",
-                "content": "You are a professional financial data analyst."
+                "content": (
+                    "You are a rigorous financial data analyst. "
+                    "Accuracy and evidence-based reasoning take priority "
+                    "over generating extensive recommendations."
+                )
             },
             {
                 "role": "user",
                 "content": prompt
             }
         ],
-        temperature=0.3,
-        max_tokens=2500
+        temperature=0.2,
+        max_tokens=3000
     )
 
-    return response.choices[0].message.content
+    return clean_markdown(response.choices[0].message.content)
 
 
 def answer_financial_question(df, question):
@@ -178,20 +231,35 @@ def answer_financial_question(df, question):
     prompt = f"""
 You are Finora, an AI-powered financial decision intelligence assistant.
 
-Use the following financial data to answer the user's question.
+Use the following actual financial dataset to answer the user's question.
 
 {context}
 
 USER QUESTION:
 {question}
 
-Instructions:
-- Answer directly and professionally.
-- Use actual figures from the supplied context.
-- Explain relevant calculations and business implications.
-- Do not invent missing information.
-- If the data cannot answer the question, clearly explain the limitation.
-- Provide actionable recommendations when supported by the data.
+ANALYTICAL REQUIREMENTS:
+
+- Answer the question directly.
+- Use actual figures from the supplied financial context.
+- Explain relevant calculations where appropriate.
+- Do not invent missing figures or information.
+- Do not make unsupported causal claims.
+- Clearly distinguish observed facts from interpretations.
+- If the dataset cannot answer the question, explain why.
+- Provide practical recommendations only when supported by the data.
+- Identify additional information needed when a question requires
+  information outside the dataset.
+
+FORMATTING REQUIREMENTS:
+
+- Use readable Markdown headings and bullet points where appropriate.
+- Use proper bold formatting without escaping characters.
+- Use valid Markdown tables when comparing multiple items.
+- Format currency with two decimal places.
+- Format percentages with two decimal places.
+- Keep the response concise and professional.
+- Do not put the entire response inside a code block.
 """
 
     response = client.chat.completions.create(
@@ -199,15 +267,18 @@ Instructions:
         messages=[
             {
                 "role": "system",
-                "content": "You are an expert financial analytics consultant."
+                "content": (
+                    "You are a professional financial analytics "
+                    "consultant. Never fabricate financial information."
+                )
             },
             {
                 "role": "user",
                 "content": prompt
             }
         ],
-        temperature=0.3,
-        max_tokens=1500
+        temperature=0.2,
+        max_tokens=2000
     )
 
-    return response.choices[0].message.content
+    return clean_markdown(response.choices[0].message.content)
