@@ -4,58 +4,523 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finora | Scenario Simulation</title>
+    <title>Finora | Scenario Analysis</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <style>
+        .scenario-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 40px 5%;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            color: #f1f5f9;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #94a3b8;
+        }
+
+        .scenario-panel {
+            background: #111b2e;
+            border: 1px solid #26364d;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-panel h2 {
+            color: #f1f5f9;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            color: #cbd5e1;
+        }
+
+        .form-group input {
+            padding: 13px;
+            border-radius: 7px;
+            border: 1px solid #334155;
+            background: #17243a;
+            color: #f1f5f9;
+            font-size: 1rem;
+        }
+
+        .form-help {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        .calculate-button {
+            margin-top: 24px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            background: #10b981;
+            color: #071b16;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .calculate-button:hover {
+            background: #34d399;
+        }
+
+        .error-message {
+            margin-top: 18px;
+            padding: 14px;
+            background: #3b1c2a;
+            color: #fca5a5;
+            border-radius: 8px;
+        }
+
+        .section-heading {
+            color: #f1f5f9;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            color: #94a3b8;
+            margin-bottom: 22px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .comparison-card {
+            background: #111b2e;
+            border: 1px solid #26364d;
+            border-radius: 12px;
+            padding: 23px;
+        }
+
+        .comparison-card h3 {
+            color: #34d399;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .comparison-metric {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid #26364d;
+        }
+
+        .comparison-metric:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-metric span:first-child {
+            color: #94a3b8;
+        }
+
+        .comparison-metric span:last-child {
+            color: #f1f5f9;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 17px;
+            margin: 25px 0;
+        }
+
+        .result-card {
+            padding: 22px;
+            background: #17243a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+        }
+
+        .result-card p {
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .result-card h3 {
+            color: #34d399;
+            font-size: 1.4rem;
+            overflow-wrap: anywhere;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #f1f5f9;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #26364d;
+            white-space: nowrap;
+        }
+
+        .comparison-table th:first-child,
+        .comparison-table td:first-child {
+            text-align: left;
+        }
+
+        .comparison-table th {
+            color: #34d399;
+            background: #17243a;
+        }
+
+        .chart-container {
+            background: #111b2e;
+            border: 1px solid #26364d;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 25px;
+        }
+
+        .assumption-text {
+            color: #94a3b8;
+            line-height: 1.9;
+            margin-top: 20px;
+        }
+
+        .scenario-note {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 18px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .comparison-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <nav class="navbar">
-    <a href="/" class="logo">Fin<span>ora.</span></a>
+    <div class="logo">FINORA</div>
     <div class="nav-links">
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/scenarios">Scenarios</a>
-        <a href="/insights">AI Insights</a>
+        <a href="{{ url_for('main.home') }}">Home</a>
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.scenarios') }}">Scenarios</a>
+        <a href="{{ url_for('main.insights') }}">AI Insights</a>
     </div>
 </nav>
 
-<section class="features">
-    <div class="section-heading">
-        <div class="eyebrow">What-If Analysis</div>
-        <h2>Financial Scenario Simulation</h2>
-        <p>Evaluate alternative business decisions and their financial impact.</p>
-    </div>
+<main class="scenario-container">
 
-    <div class="feature-grid">
-        <div class="feature-card">
-            <div class="feature-icon">📈</div>
-            <h3>Revenue Growth</h3>
-            <p>Analyze the financial impact of increasing revenue.</p>
+    <header class="page-heading">
+        <h1>Financial Scenario Analysis</h1>
+        <p>Simulate financial assumptions and evaluate their impact on profitability.</p>
+    </header>
+
+    <section class="scenario-panel">
+
+        <h2>Configure Your Financial Scenario</h2>
+
+        <form method="POST" action="{{ url_for('main.scenarios') }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="revenue_growth">Revenue Growth (%)</label>
+                    <input
+                        type="number"
+                        id="revenue_growth"
+                        name="revenue_growth"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value="{{ revenue_growth }}"
+                        required
+                    >
+                    <span class="form-help">Expected increase in gross sales.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="cost_reduction">COGS Reduction (%)</label>
+                    <input
+                        type="number"
+                        id="cost_reduction"
+                        name="cost_reduction"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value="{{ cost_reduction }}"
+                        required
+                    >
+                    <span class="form-help">Expected reduction in cost of goods sold.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="discount_rate">Discount Rate (%)</label>
+                    <input
+                        type="number"
+                        id="discount_rate"
+                        name="discount_rate"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value="{{ discount_rate if discount_rate is not none else '' }}"
+                        placeholder="Use historical discount rate"
+                    >
+                    <span class="form-help">Leave blank to use the historical discount rate.</span>
+                </div>
+
+            </div>
+
+            <button type="submit" class="calculate-button">
+                Calculate Custom Scenario
+            </button>
+
+        </form>
+
+        {% if error %}
+        <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+    </section>
+
+    {% if results %}
+
+    <section class="scenario-panel">
+
+        <h2>Your Custom Scenario Results</h2>
+
+        <div class="result-grid">
+
+            <div class="result-card">
+                <p>Projected Revenue</p>
+                <h3>${{ "{:,.2f}".format(results.scenario.sales) }}</h3>
+            </div>
+
+            <div class="result-card">
+                <p>Projected COGS</p>
+                <h3>${{ "{:,.2f}".format(results.scenario.cogs) }}</h3>
+            </div>
+
+            <div class="result-card">
+                <p>Projected Profit</p>
+                <h3>${{ "{:,.2f}".format(results.scenario.profit) }}</h3>
+            </div>
+
+            <div class="result-card">
+                <p>Projected Profit Margin</p>
+                <h3>{{ "%.2f"|format(results.scenario.profit_margin) }}%</h3>
+            </div>
+
+            <div class="result-card">
+                <p>Additional Profit</p>
+                <h3>${{ "{:,.2f}".format(results.impact.additional_profit) }}</h3>
+            </div>
+
+            <div class="result-card">
+                <p>Margin Improvement</p>
+                <h3>{{ "%.2f"|format(results.impact.margin_change) }} pp</h3>
+            </div>
+
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">⚙️</div>
-            <h3>Cost Optimization</h3>
-            <p>Evaluate cost reduction opportunities and profitability improvements.</p>
+        <h3 class="section-heading">Historical Baseline vs Custom Scenario</h3>
+
+        <div class="table-wrapper">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Financial Metric</th>
+                        <th>Historical Baseline</th>
+                        <th>Projected Scenario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Revenue</td>
+                        <td>${{ "{:,.2f}".format(results.baseline.sales) }}</td>
+                        <td>${{ "{:,.2f}".format(results.scenario.sales) }}</td>
+                    </tr>
+                    <tr>
+                        <td>COGS</td>
+                        <td>${{ "{:,.2f}".format(results.baseline.cogs) }}</td>
+                        <td>${{ "{:,.2f}".format(results.scenario.cogs) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Profit</td>
+                        <td>${{ "{:,.2f}".format(results.baseline.profit) }}</td>
+                        <td>${{ "{:,.2f}".format(results.scenario.profit) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Profit Margin</td>
+                        <td>{{ "%.2f"|format(results.baseline.profit_margin) }}%</td>
+                        <td>{{ "%.2f"|format(results.scenario.profit_margin) }}%</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon">🏷️</div>
-            <h3>Discount Strategy</h3>
-            <p>Understand the relationship between discount rates and profit margins.</p>
+        <div class="assumption-text">
+            <strong>Scenario Assumptions</strong><br>
+            Revenue Growth: {{ "%.2f"|format(results.assumptions.revenue_growth) }}%<br>
+            COGS Reduction: {{ "%.2f"|format(results.assumptions.cost_reduction) }}%<br>
+            Discount Rate: {{ "%.2f"|format(results.assumptions.discount_rate) }}%
         </div>
-    </div>
 
-    <div class="feature-card" style="margin-top:35px">
-        <h3>Scenario Simulator</h3>
-        <p>Interactive financial scenario controls and projected results will be implemented here.</p>
-    </div>
-</section>
+    </section>
 
-<footer class="footer">
-    <span>© 2026 Finora</span>
-    <span>Financial Scenario Intelligence</span>
-</footer>
+    {% endif %}
+
+    {% if comparisons %}
+
+    <section>
+        <h2 class="section-heading">Predefined Scenario Comparison</h2>
+        <p class="section-description">
+            Compare three strategic financial scenarios using consistent historical baselines.
+        </p>
+
+        <div class="comparison-grid">
+
+            {% for name, result in comparisons.items() %}
+
+            <div class="comparison-card">
+
+                <h3>{{ name }} Scenario</h3>
+
+                <div class="comparison-metric">
+                    <span>Projected Revenue</span>
+                    <span>${{ "{:,.2f}".format(result.scenario.sales) }}</span>
+                </div>
+
+                <div class="comparison-metric">
+                    <span>Projected COGS</span>
+                    <span>${{ "{:,.2f}".format(result.scenario.cogs) }}</span>
+                </div>
+
+                <div class="comparison-metric">
+                    <span>Projected Profit</span>
+                    <span>${{ "{:,.2f}".format(result.scenario.profit) }}</span>
+                </div>
+
+                <div class="comparison-metric">
+                    <span>Profit Margin</span>
+                    <span>{{ "%.2f"|format(result.scenario.profit_margin) }}%</span>
+                </div>
+
+                <div class="comparison-metric">
+                    <span>Additional Profit</span>
+                    <span>${{ "{:,.2f}".format(result.impact.additional_profit) }}</span>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="scenario-panel">
+
+            <h2>Scenario Financial Comparison</h2>
+
+            <div class="table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Financial Metric</th>
+                            <th>Conservative</th>
+                            <th>Moderate</th>
+                            <th>Aggressive</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Revenue</td>
+                            {% for name, result in comparisons.items() %}
+                            <td>${{ "{:,.2f}".format(result.scenario.sales) }}</td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr>
+                            <td>COGS</td>
+                            {% for name, result in comparisons.items() %}
+                            <td>${{ "{:,.2f}".format(result.scenario.cogs) }}</td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr>
+                            <td>Profit</td>
+                            {% for name, result in comparisons.items() %}
+                            <td>${{ "{:,.2f}".format(result.scenario.profit) }}</td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr>
+                            <td>Profit Margin</td>
+                            {% for name, result in comparisons.items() %}
+                            <td>{{ "%.2f"|format(result.scenario.profit_margin) }}%</td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr>
+                            <td>Additional Profit</td>
+                            {% for name, result in comparisons.items() %}
+                            <td>${{ "{:,.2f}".format(result.impact.additional_profit) }}</td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            {{ comparison_chart | safe }}
+        </div>
+
+        <p class="scenario-note">
+            Scenario projections are assumption-driven estimates, not guaranteed financial outcomes.
+            Revenue growth and COGS behavior should be validated against actual operating conditions.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</main>
 
 </body>
 </html>

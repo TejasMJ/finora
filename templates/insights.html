@@ -5,56 +5,288 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finora | AI Financial Insights</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .insights-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 5%;
+        }
+
+        .page-heading {
+            margin-bottom: 32px;
+        }
+
+        .page-heading h1 {
+            color: #f1f5f9;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #94a3b8;
+        }
+
+        .insight-panel {
+            background: #111b2e;
+            border: 1px solid #26364d;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .insight-panel h2 {
+            color: #f1f5f9;
+            margin-bottom: 12px;
+        }
+
+        .insight-description {
+            color: #94a3b8;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .generate-button {
+            padding: 13px 24px;
+            border: none;
+            border-radius: 7px;
+            background: #10b981;
+            color: #071b16;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .generate-button:hover {
+            background: #34d399;
+        }
+
+        .question-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .question-form textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            padding: 15px;
+            background: #17243a;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .question-form textarea:focus {
+            outline: 1px solid #10b981;
+            border-color: #10b981;
+        }
+
+        .response-panel {
+            margin-top: 25px;
+            padding: 28px;
+            background: #17243a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+        }
+
+        .response-panel h2 {
+            color: #34d399;
+            margin-bottom: 20px;
+        }
+
+        .ai-response {
+            color: #cbd5e1;
+            line-height: 1.85;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .error-panel {
+            padding: 16px;
+            margin-bottom: 22px;
+            border-radius: 8px;
+            background: #3b1c2a;
+            color: #fca5a5;
+        }
+
+        .suggestion-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .suggestion {
+            padding: 9px 13px;
+            background: #17243a;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        .loading-note {
+            color: #94a3b8;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 700px) {
+            .insights-container {
+                padding: 25px 4%;
+            }
+
+            .insight-panel {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <nav class="navbar">
-    <a href="/" class="logo">Fin<span>ora.</span></a>
+    <div class="logo">FINORA</div>
+
     <div class="nav-links">
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/scenarios">Scenarios</a>
-        <a href="/insights">AI Insights</a>
+        <a href="{{ url_for('main.home') }}">Home</a>
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.scenarios') }}">Scenarios</a>
+        <a href="{{ url_for('main.insights') }}">AI Insights</a>
     </div>
 </nav>
 
-<section class="features">
-    <div class="section-heading">
-        <div class="eyebrow">Artificial Intelligence</div>
-        <h2>Financial Intelligence Assistant</h2>
-        <p>Explore financial performance through natural-language questions.</p>
-    </div>
+<main class="insights-container">
 
-    <div class="feature-card" style="max-width:750px;margin:auto">
-        <h3>Ask Finora</h3>
-        <p style="margin:15px 0">
-            Ask questions about revenue, profitability, business segments,
-            products, countries, and financial scenarios.
+    <header class="page-heading">
+        <h1>AI Financial Intelligence</h1>
+        <p>
+            Transform financial data into meaningful business insights
+            and actionable recommendations.
+        </p>
+    </header>
+
+    {% if error %}
+    <div class="error-panel">
+        <strong>Unable to complete the request:</strong>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <section class="insight-panel">
+
+        <h2>Executive Financial Analysis</h2>
+
+        <p class="insight-description">
+            Generate an AI-powered assessment of revenue, profitability,
+            segment performance, country performance, product performance,
+            discount strategy, and business risks.
         </p>
 
-        <textarea
-            id="question"
-            placeholder="Example: Which business segment has the highest profit margin?"
-            rows="5"
-            style="width:100%;padding:15px;margin:15px 0;border-radius:8px;
-            background:#17243a;color:#f1f5f9;border:1px solid rgba(148,163,184,.2)"
-        ></textarea>
+        <form method="POST" action="{{ url_for('main.insights') }}"
+              onsubmit="showLoading('generate-button', 'Generating analysis...')">
 
-        <button class="btn btn-primary" type="button" disabled>
-            AI Assistant Coming Soon
-        </button>
+            <input type="hidden" name="action" value="generate">
 
-        <p style="margin-top:15px">
-            AI integration will be connected after the financial and scenario engines.
+            <button
+                type="submit"
+                id="generate-button"
+                class="generate-button">
+                Generate Financial Insights
+            </button>
+
+        </form>
+
+        {% if generated_insights %}
+        <div class="response-panel">
+            <h2>Executive Financial Report</h2>
+            <div class="ai-response">{{ generated_insights }}</div>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <section class="insight-panel">
+
+        <h2>Ask Finora</h2>
+
+        <p class="insight-description">
+            Ask questions about your financial performance and receive
+            data-supported answers from the AI assistant.
         </p>
-    </div>
-</section>
 
-<footer class="footer">
-    <span>© 2026 Finora</span>
-    <span>AI Financial Insights</span>
-</footer>
+        <form method="POST" action="{{ url_for('main.insights') }}"
+              class="question-form"
+              onsubmit="showLoading('ask-button', 'Analyzing your question...')">
+
+            <input type="hidden" name="action" value="ask">
+
+            <textarea
+                name="question"
+                id="question"
+                placeholder="Example: Which business segment has the lowest profitability and what should be done about it?"
+                required>{{ question }}</textarea>
+
+            <button
+                type="submit"
+                id="ask-button"
+                class="generate-button">
+                Ask Finora
+            </button>
+
+        </form>
+
+        <div class="suggestion-list">
+            <button type="button" class="suggestion"
+                onclick="setQuestion('Which segment generates the highest profit?')">
+                Highest-profit segment
+            </button>
+
+            <button type="button" class="suggestion"
+                onclick="setQuestion('Which products have the lowest profitability?')">
+                Product profitability
+            </button>
+
+            <button type="button" class="suggestion"
+                onclick="setQuestion('How do discounts affect profitability?')">
+                Discount analysis
+            </button>
+
+            <button type="button" class="suggestion"
+                onclick="setQuestion('Which country contributes the most revenue?')">
+                Country performance
+            </button>
+        </div>
+
+        {% if answer %}
+        <div class="response-panel">
+            <h2>Finora's Analysis</h2>
+            <div class="ai-response">{{ answer }}</div>
+        </div>
+        {% endif %}
+
+    </section>
+
+</main>
+
+<script>
+    function setQuestion(question) {
+        document.getElementById("question").value = question;
+        document.getElementById("question").focus();
+    }
+
+    function showLoading(buttonId, message) {
+        const button = document.getElementById(buttonId);
+        button.disabled = true;
+        button.textContent = message;
+        button.style.opacity = "0.7";
+    }
+</script>
 
 </body>
 </html>
