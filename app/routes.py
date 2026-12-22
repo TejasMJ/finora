@@ -256,16 +256,20 @@ def agent():
     if request.method == "POST":
         question = request.form.get("question", "").strip()
 
-        try:
-            df = load_financial_data()
+        if not question:
+            error = "Please enter a financial question."
 
-            answer = run_decision_agent(
-                df,
-                question
-            )
+        else:
+            try:
+                df = load_financial_data()
 
-        except Exception as exc:
-            error = str(exc)
+                answer = run_decision_agent(
+                    df,
+                    question
+                )
+
+            except Exception as exc:
+                error = str(exc)
 
     return render_template(
         "agent.html",
