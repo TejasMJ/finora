@@ -1,0 +1,549 @@
+
+{% extends "base.html" %}
+
+{% block title %}Finora | AI Decision Agent{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+
+<style>
+.agent-page {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 0 24px 60px;
+}
+
+.agent-header {
+    margin-bottom: 30px;
+}
+
+.agent-eyebrow {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.agent-header h1 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.agent-header p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.agent-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 8px 13px;
+    border-radius: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.agent-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+}
+
+.agent-workspace {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.agent-topbar {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.agent-topbar h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.agent-topbar span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.agent-conversation {
+    min-height: 300px;
+    padding: 30px 24px;
+}
+
+.agent-welcome {
+    max-width: 650px;
+    margin: 25px auto;
+    text-align: center;
+}
+
+.agent-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.agent-welcome h3 {
+    font-size: 21px;
+    font-weight: 750;
+    color: var(--text);
+    margin-bottom: 10px;
+}
+
+.agent-welcome p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.agent-suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 26px;
+    text-align: left;
+}
+
+.agent-suggestion {
+    padding: 15px 16px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.agent-suggestion:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.agent-suggestion span {
+    display: block;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.agent-message {
+    max-width: 850px;
+    margin: 0 auto 25px;
+}
+
+.agent-question {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 22px;
+}
+
+.agent-question-content {
+    max-width: 75%;
+    padding: 14px 18px;
+    background: var(--primary);
+    color: white;
+    border-radius: 15px 15px 3px 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.agent-answer {
+    padding: 22px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.agent-answer h1,
+.agent-answer h2,
+.agent-answer h3 {
+    margin: 20px 0 10px;
+    font-weight: 750;
+    color: var(--text);
+}
+
+.agent-answer h1 { font-size: 21px; }
+.agent-answer h2 { font-size: 18px; }
+.agent-answer h3 { font-size: 15px; }
+
+.agent-answer p {
+    margin-bottom: 13px;
+}
+
+.agent-answer ul,
+.agent-answer ol {
+    padding-left: 23px;
+    margin: 10px 0 17px;
+}
+
+.agent-answer li {
+    margin-bottom: 7px;
+}
+
+.agent-answer strong {
+    font-weight: 750;
+}
+
+.agent-answer table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 13px;
+}
+
+.agent-answer th,
+.agent-answer td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid var(--border);
+}
+
+.agent-answer th {
+    background: var(--surface);
+}
+
+.agent-answer blockquote {
+    margin: 15px 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--primary);
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.agent-answer code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 12px;
+}
+
+.agent-error {
+    margin: 20px 24px;
+    padding: 15px 18px;
+    border: 1px solid #ef4444;
+    background: rgba(239, 68, 68, 0.08);
+    color: #dc2626;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.agent-input-area {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.agent-input-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.agent-input-form textarea {
+    flex: 1;
+    min-height: 55px;
+    max-height: 150px;
+    resize: vertical;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: var(--background);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.agent-input-form textarea:focus {
+    border-color: var(--primary);
+}
+
+.agent-send {
+    min-width: 110px;
+    height: 55px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.agent-send:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.agent-disclaimer {
+    margin-top: 12px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+    .agent-page {
+        margin-top: 28px;
+        padding: 0 15px 40px;
+    }
+
+    .agent-header h1 {
+        font-size: 27px;
+    }
+
+    .agent-suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .agent-input-form {
+        flex-direction: column;
+    }
+
+    .agent-input-form textarea,
+    .agent-send {
+        width: 100%;
+    }
+
+    .agent-question-content {
+        max-width: 90%;
+    }
+
+    .agent-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="agent-page">
+
+    <section class="agent-header">
+        <div class="agent-eyebrow">AI Decision Intelligence</div>
+
+        <h1>Meet Finora Agent.</h1>
+
+        <p>
+            Your intelligent financial analysis assistant.
+            Explore business performance, investigate financial metrics,
+            compare strategies and simulate what-if scenarios.
+        </p>
+
+        <div class="agent-status">
+            <span class="agent-status-dot"></span>
+            Financial analysis tools connected
+        </div>
+    </section>
+
+
+    <section class="agent-workspace">
+
+        <div class="agent-topbar">
+            <h2>Financial Decision Assistant</h2>
+            <span>Powered by Finora AI</span>
+        </div>
+
+
+        <div class="agent-conversation">
+
+            {% if not answer and not error %}
+
+            <div class="agent-welcome">
+
+                <div class="agent-icon">F</div>
+
+                <h3>What would you like to investigate?</h3>
+
+                <p>
+                    Ask Finora to analyze your financial data.
+                    The agent can select and execute analytical tools
+                    to support its answers with numerical evidence.
+                </p>
+
+                <div class="agent-suggestions">
+
+                    <button
+                        type="button"
+                        class="agent-suggestion"
+                        onclick="setAgentQuestion('Which business segment generates the highest profit and why?')"
+                    >
+                        <span>SEGMENT ANALYSIS</span>
+                        Which business segment generates the highest profit?
+                    </button>
+
+                    <button
+                        type="button"
+                        class="agent-suggestion"
+                        onclick="setAgentQuestion('Identify the five most profitable and five least profitable products.')"
+                    >
+                        <span>PRODUCT PERFORMANCE</span>
+                        Which products generate the highest and lowest profits?
+                    </button>
+
+                    <button
+                        type="button"
+                        class="agent-suggestion"
+                        onclick="setAgentQuestion('What would happen to profit if revenue grew by 15% and costs were reduced by 8%?')"
+                    >
+                        <span>SCENARIO SIMULATION</span>
+                        What if revenue grows by 15% and costs fall by 8%?
+                    </button>
+
+                    <button
+                        type="button"
+                        class="agent-suggestion"
+                        onclick="setAgentQuestion('Compare the conservative, moderate and aggressive financial scenarios. Which one offers the strongest outcome?')"
+                    >
+                        <span>STRATEGIC COMPARISON</span>
+                        Compare all three financial scenarios.
+                    </button>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if answer or error %}
+
+            <div class="agent-message">
+
+                <div class="agent-question">
+                    <div class="agent-question-content">
+                        {{ question }}
+                    </div>
+                </div>
+
+                {% if answer %}
+                <div class="agent-answer" id="agentAnswer">
+                    {{ answer }}
+                </div>
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if error %}
+        <div class="agent-error">
+            <strong>Unable to complete the analysis.</strong>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+
+        <div class="agent-input-area">
+
+            <form
+                method="POST"
+                action="{{ url_for('main.agent') }}"
+                class="agent-input-form"
+                id="agentForm"
+            >
+
+                <textarea
+                    name="question"
+                    id="agentQuestion"
+                    placeholder="Ask Finora about revenue, profitability, products or financial scenarios..."
+                    required
+                >{{ question }}</textarea>
+
+                <button type="submit" class="agent-send">
+                    Ask Finora →
+                </button>
+
+            </form>
+
+            <div class="agent-disclaimer">
+                AI-generated analysis is based on the available sample dataset.
+                Scenario projections depend on stated assumptions and are not guaranteed outcomes.
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+function setAgentQuestion(question) {
+    const input = document.getElementById("agentQuestion");
+    input.value = question;
+    input.focus();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const answer = document.getElementById("agentAnswer");
+
+    if (answer && window.marked && window.DOMPurify) {
+        const markdown = answer.textContent;
+        answer.innerHTML = DOMPurify.sanitize(
+            marked.parse(markdown)
+        );
+    }
+
+    const form = document.getElementById("agentForm");
+    const button = form.querySelector(".agent-send");
+
+    form.addEventListener("submit", function () {
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+    });
+});
+</script>
+{% endblock %}

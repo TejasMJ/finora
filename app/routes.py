@@ -1,11 +1,13 @@
 
 from flask import Blueprint, render_template, request
+import pandas as pd
 import plotly.express as px
 
 from app.financial_engine import (
     load_financial_data,
     calculate_financial_kpis
 )
+
 from app.scenario_engine import (
     simulate_financial_scenario,
     compare_financial_scenarios
@@ -15,6 +17,9 @@ from app.ai_engine import (
     generate_financial_insights,
     answer_financial_question
 )
+
+from app.decision_agent import run_decision_agent
+
 
 main = Blueprint("main", __name__)
 
@@ -81,28 +86,41 @@ def dashboard():
 
     charts = {
         "monthly": px.line(
-            monthly, x="Date", y=["Sales", "Profit"],
-            title="Monthly Revenue and Profit", markers=True
+            monthly,
+            x="Date",
+            y=["Sales", "Profit"],
+            title="Monthly Revenue and Profit",
+            markers=True
         ).to_html(full_html=False, include_plotlyjs="cdn"),
 
         "segment": px.bar(
-            segment, x="Segment", y=["Sales", "Profit"],
-            barmode="group", title="Financial Performance by Segment"
+            segment,
+            x="Segment",
+            y=["Sales", "Profit"],
+            barmode="group",
+            title="Financial Performance by Segment"
         ).to_html(full_html=False, include_plotlyjs=False),
 
         "country": px.bar(
-            country, x="Country", y="Sales",
+            country,
+            x="Country",
+            y="Sales",
             title="Revenue by Country"
         ).to_html(full_html=False, include_plotlyjs=False),
 
         "product": px.bar(
-            product, x="Product", y="Sales",
+            product,
+            x="Product",
+            y="Sales",
             title="Revenue by Product"
         ).to_html(full_html=False, include_plotlyjs=False),
 
         "discount": px.bar(
-            discount, x="Discount Band", y=["Sales", "Profit"],
-            barmode="group", title="Sales and Profit by Discount Band"
+            discount,
+            x="Discount Band",
+            y=["Sales", "Profit"],
+            barmode="group",
+            title="Sales and Profit by Discount Band"
         ).to_html(full_html=False, include_plotlyjs=False)
     }
 
@@ -126,9 +144,11 @@ def scenarios():
     revenue_growth = request.values.get(
         "revenue_growth", 10, type=float
     )
+
     cost_reduction = request.values.get(
         "cost_reduction", 5, type=float
     )
+
     discount_rate = request.values.get(
         "discount_rate", None, type=float
     )
@@ -161,7 +181,7 @@ def scenarios():
                 "Projected Revenue": result["scenario"]["sales"]
             })
 
-        comparison_df = __import__("pandas").DataFrame(comparison_data)
+        comparison_df = pd.DataFrame(comparison_data)
 
         comparison_chart = px.bar(
             comparison_df,
@@ -206,8 +226,14 @@ def insights():
                 generated_insights = generate_financial_insights(df)
 
             elif action == "ask":
-                question = request.form.get("question", "").strip()
-                answer = answer_financial_question(df, question)
+                question = request.form.get(
+                    "question", ""
+                ).strip()
+
+                answer = answer_financial_question(
+                    df,
+                    question
+                )
 
         except Exception as exc:
             error = str(exc)
@@ -217,5 +243,33 @@ def insights():
         generated_insights=generated_insights,
         answer=answer,
         question=question,
+        error=error
+    )
+
+
+@main.route("/agent", methods=["GET", "POST"])
+def agent():
+    question = ""
+    answer = None
+    error = None
+
+    if request.method == "POST":
+        question = request.form.get("question", "").strip()
+
+        try:
+            df = load_financial_data()
+
+            answer = run_decision_agent(
+                df,
+                question
+            )
+
+        except Exception as exc:
+            error = str(exc)
+
+    return render_template(
+        "agent.html",
+        question=question,
+        answer=answer,
         error=error
     )
