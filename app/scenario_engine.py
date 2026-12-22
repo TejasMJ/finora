@@ -1,3 +1,5 @@
+import math
+
 
 def simulate_financial_scenario(
     df,
@@ -19,19 +21,26 @@ def simulate_financial_scenario(
     if discount_rate is None:
         discount_rate = historical_discount_rate
 
-    if not 0 <= revenue_growth <= 1:
+    if not math.isfinite(revenue_growth) or not 0 <= revenue_growth <= 1:
         raise ValueError("Revenue growth must be between 0 and 1.")
 
-    if not 0 <= cost_reduction <= 1:
+    if not math.isfinite(cost_reduction) or not 0 <= cost_reduction <= 1:
         raise ValueError("Cost reduction must be between 0 and 1.")
 
-    if not 0 <= discount_rate <= 1:
+    if not math.isfinite(discount_rate) or not 0 <= discount_rate <= 1:
         raise ValueError("Discount rate must be between 0 and 1.")
 
     projected_gross_sales = gross_sales * (1 + revenue_growth)
     projected_discounts = projected_gross_sales * discount_rate
     projected_sales = projected_gross_sales - projected_discounts
-    projected_cogs = historical_cogs * (1 - cost_reduction)
+
+    # Assume gross sales growth reflects proportional volume growth.
+    projected_cogs = (
+        historical_cogs
+        * (1 + revenue_growth)
+        * (1 - cost_reduction)
+    )
+
     projected_profit = projected_sales - projected_cogs
 
     projected_margin = (
